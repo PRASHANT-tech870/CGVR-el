@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interstellar Wormhole Experience</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      
+      body {
+        overflow: hidden;
+        background: #000;
+        font-family: 'Courier New', monospace;
+      }
+      
+      canvas {
+        display: block;
+      }
+      
+      /* Audio Control Button */
+      #audio-btn {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.3);
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(10px);
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+        z-index: 1000;
+      }
+      
+      #audio-btn:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.6);
+        transform: scale(1.1);
+      }
+      
+      #audio-btn svg {
+        width: 28px;
+        height: 28px;
+        fill: white;
+      }
+      
+      #audio-btn.muted svg.sound-on,
+      #audio-btn:not(.muted) svg.sound-off {
+        display: none;
+      }
+      
+      #audio-btn.muted svg.sound-off,
+      #audio-btn:not(.muted) svg.sound-on {
+        display: block;
+      }
+
+      /* Info Panel */
+      #info {
+        position: fixed;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 12px;
+        z-index: 1000;
+        text-align: center;
+        pointer-events: none;
+      }
+      
+      /* Loading Screen */
+      #loading-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+        transition: opacity 1s ease;
+      }
+      
+      #loading-screen.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+      
+      #loading-screen h1 {
+        color: #fff;
+        font-size: 32px;
+        font-weight: 300;
+        letter-spacing: 8px;
+        margin-bottom: 30px;
+        text-transform: uppercase;
+      }
+      
+      #loading-screen .subtitle {
+        color: rgba(255, 255, 255, 0.5);
+        font-size: 14px;
+        letter-spacing: 4px;
+        margin-bottom: 40px;
+      }
+      
+      .loading-bar {
+        width: 200px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 1px;
+        overflow: hidden;
+      }
+      
+      .loading-bar-fill {
+        width: 0%;
+        height: 100%;
+        background: linear-gradient(90deg, #4488ff, #ff8844);
+        animation: loading 2s ease-in-out forwards;
+      }
+      
+      @keyframes loading {
+        0% { width: 0%; }
+        100% { width: 100%; }
+      }
+      
+      .loading-text {
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 11px;
+        margin-top: 20px;
+        letter-spacing: 2px;
+      }
+      
+      /* Keyboard hints */
+      #keyboard-hints {
+        position: fixed;
+        bottom: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        color: rgba(255, 255, 255, 0.4);
+        font-size: 11px;
+        z-index: 999;
+        text-align: center;
+        pointer-events: none;
+        opacity: 1;
+        transition: opacity 0.5s ease;
+      }
+      
+      #keyboard-hints.faded {
+        opacity: 0;
+      }
+      
+      #keyboard-hints span {
+        margin: 0 10px;
+      }
+      
+      #keyboard-hints .key {
+        display: inline-block;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 3px 8px;
+        border-radius: 3px;
+        margin-right: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading Screen -->
+    <div id="loading-screen">
+      <h1>Interstellar</h1>
+      <div class="subtitle">Wormhole Experience</div>
+      <div class="loading-bar">
+        <div class="loading-bar-fill"></div>
+      </div>
+      <div class="loading-text">Initializing Solar Systems...</div>
+    </div>
+    
+    <!-- Sound Toggle Button -->
+    <button id="audio-btn" class="muted" title="Toggle Audio (Music + Effects)">
+      <!-- Sound On Icon -->
+      <svg class="sound-on" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+      </svg>
+      <!-- Sound Off Icon -->
+      <svg class="sound-off" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+      </svg>
+    </button>
+    
+    <!-- Info Display -->
+    <div id="info">Press the sound button to enable audio</div>
+    
+    <!-- Keyboard Hints -->
+    <div id="keyboard-hints">
+      <span><span class="key">W</span><span class="key">A</span><span class="key">S</span><span class="key">D</span> Move</span>
+      <span><span class="key">Q</span><span class="key">E</span> Roll</span>
+      <span><span class="key">Space</span> Up</span>
+      <span><span class="key">Shift</span> Down</span>
+      <span><span class="key">C</span> Camera</span>
+      <span><span class="key">H</span> Toggle HUD</span>
+    </div>
+    
+    <!-- Main Script -->
+    <script type="module">
+      import './js/main.js';
+      
+      // Hide loading screen after initialization
+      setTimeout(() => {
+        const loadingScreen = document.getElementById('loading-screen');
+        loadingScreen.classList.add('hidden');
+        
+        // Remove from DOM after transition
+        setTimeout(() => {
+          loadingScreen.remove();
+        }, 1000);
+      }, 2500);
+      
+      // Fade keyboard hints after some time
+      setTimeout(() => {
+        const hints = document.getElementById('keyboard-hints');
+        if (hints) {
+          hints.classList.add('faded');
+        }
+      }, 15000);
+    </script>
+  </body>
+</html>
